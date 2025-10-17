@@ -1,0 +1,19 @@
+Release Name:           dm-wireless-rf-test-mode-demo
+Release Version:        1.0
+Outgoing License:       LA_OPT_Online Code Hosting NXP_Software_License - v1.4 May 2025   
+License in File:        Licence.txt
+Description:            This software demonstrates a Custom Wireless RF Test Mode (RFTM) application running on an NXP development board.
+Release location:       https://github.com/nxp-appcodehub/dm-wireless-rf-test-mode-demo
+Origin:                 NXP (BSD-3-clause)
+                        NXP (MIT)
+                        NXP (proprietary)
+                        CMSIS V6.1.0 (Apache-2.0) -https://github.com/ARM-software/CMSIS_6/releases/tag/v6.1.0 
+                        freertos-kernel V11.0.1 (MIT) - https://github.com/FreeRTOS/FreeRTOS-Kernel
+                        lwIP 2024-02-19, (BSD-3-Clause) - http://savannah.nongnu.org/projects/lwip
+                        Wi-Fi module Tx power limits v1.0.0 Murata Manufacturing Co., LTD (BSD-3-clause)
+                        bt_ble_hoststack 20.13.0 Mindtree (proprietary)
+                        littlefs 2.9.1 (BSD-3-Clause) -  https://github.com/littlefs-project/littlefs 
+                        edgefast_bluetooth 1.5.0 (BSD-3-Clause, Apache-2.0) -https://github.com/zephyrproject-rtos/zephyr/tree/v2.6-branch/subsys/bluetooth
+                        Fatfs R0.15 (fatfs license) - http://elm-chan.org/fsw/ff/00index_e.html
+                        Mbed TLS 2.28.8 (Apache-2.0) -  https://github.com/Mbed-TLS/mbedtls/releases/tag/v2.28.3
+				

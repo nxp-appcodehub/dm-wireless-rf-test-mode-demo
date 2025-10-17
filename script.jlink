@@ -1,0 +1,7 @@
+ExitOnError 1
+r
+h
+loadfile "/home/nilesh/Nilesh/03_BLE/11_Application/00_workspace/dm-wireless-rf-test-mode-demo/Debug/dm-wireless-rf-test-mode-demo.hex"
+qc
+
+qc

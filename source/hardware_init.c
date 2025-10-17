@@ -1,0 +1,116 @@
+/*
+ * Copyright 2024, 2025 NXP
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+/*${header:start}*/
+#include "clock_config.h"
+#include "board.h"
+#include "pin_mux.h"
+#include "fsl_debug_console.h"
+#include "controller.h"
+#include "fsl_power.h"
+#include "usb_host_config.h"
+#include "usb_host.h"
+#if (defined(BUTTON_COUNT) && (BUTTON_COUNT > 0U))
+#include "fsl_component_button.h"
+#endif
+#include "fsl_component_timer_manager.h"
+#if (((defined(CONFIG_BT_SMP)) && (CONFIG_BT_SMP)))
+#include "els_pkc_mbedtls.h"
+#include "platform_hw_ip.h"
+#endif /* CONFIG_BT_SMP */
+/*${header:end}*/
+
+/*${function:start}*/
+#if defined(__GIC_PRIO_BITS)
+#define USB_HOST_INTERRUPT_PRIORITY (25U)
+#elif defined(__NVIC_PRIO_BITS) && (__NVIC_PRIO_BITS >= 3)
+#define USB_HOST_INTERRUPT_PRIORITY (6U)
+#else
+#define USB_HOST_INTERRUPT_PRIORITY (3U)
+#endif
+#if change
+void BOARD_InitHardware(void)
+{
+    timer_config_t timerConfig;
+    osa_status_t status;
+    BOARD_InitBootPins();
+    BOARD_InitBootClocks();
+    DbgConsole_Init(0, 0, kSerialPort_BleWu, 0);
+
+#if (((defined(CONFIG_BT_SMP)) && (CONFIG_BT_SMP)))
+    CRYPTO_InitHardware();
+#endif /* CONFIG_BT_SMP */
+    RESET_PeripheralReset(kINPUTMUX_RST_SHIFT_RSTn);
+    timerConfig.instance       = 0U;
+    timerConfig.srcClock_Hz    = SystemCoreClock;
+    timerConfig.clockSrcSelect = 2U;
+    status                     = (osa_status_t)TM_Init(&timerConfig);
+    assert(status == (osa_status_t)kStatus_TimerSuccess);
+    (void)status;
+}
+#endif
+/*${function:start}*/
+void BOARD_InitHardware(void)
+{
+    BOARD_InitBootPins();
+    if (BOARD_IS_XIP())
+    {
+        BOARD_BootClockLPR();
+        CLOCK_EnableClock(kCLOCK_Otp);
+        CLOCK_EnableClock(kCLOCK_Els);
+        CLOCK_EnableClock(kCLOCK_ElsApb);
+        RESET_PeripheralReset(kOTP_RST_SHIFT_RSTn);
+        RESET_PeripheralReset(kELS_APB_RST_SHIFT_RSTn);
+    }
+    else
+    {
+        BOARD_InitBootClocks();
+    }
+    BOARD_InitDebugConsole();
+    /* Reset GMDA */
+    RESET_PeripheralReset(kGDMA_RST_SHIFT_RSTn);
+    /* Keep CAU sleep clock here. */
+    /* CPU1 uses Internal clock when in low power mode. */
+    POWER_ConfigCauInSleep(false);
+    BOARD_InitSleepPinConfig();
+}
+void USB_HostClockInit(void)
+{
+    /* reset USB */
+    RESET_PeripheralReset(kUSB_RST_SHIFT_RSTn);
+    /* enable usb clock */
+    CLOCK_EnableClock(kCLOCK_Usb);
+    /* enable usb phy clock */
+    CLOCK_EnableUsbhsPhyClock();
+}
+
+void USB_HostIsrEnable(void)
+{
+    uint8_t irqNumber;
+
+    uint8_t usbHOSTEhciIrq[] = USBHS_IRQS;
+    irqNumber                = usbHOSTEhciIrq[CONTROLLER_ID - kUSB_ControllerEhci0];
+    /* USB_HOST_CONFIG_EHCI */
+
+    /* Install isr, set priority, and enable IRQ. */
+    NVIC_SetPriority((IRQn_Type)irqNumber, USB_HOST_INTERRUPT_PRIORITY);
+    EnableIRQ((IRQn_Type)irqNumber);
+}
+
+#if (defined(BUTTON_COUNT) && (BUTTON_COUNT > 0U))
+button_config_t g_buttonConfig[] = {{
+    .gpio =
+        {
+            .direction       = kHAL_GpioDirectionIn,
+            .port            = 0,
+            .pin             = 25,
+            .pinStateDefault = 1,
+        },
+}};
+
+extern BUTTON_HANDLE_ARRAY_DEFINE(s_buttonHandle, BUTTON_COUNT);
+
+#endif
+/*${function:end}*/
